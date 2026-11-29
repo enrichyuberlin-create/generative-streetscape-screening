@@ -1,0 +1,32 @@
+{
+ "note": "Architecture checks from safetensors headers (local paths removed). awportrait_v12 present locally was not used and is omitted.",
+ "models": {
+  "urbanStreetview_v10.safetensors": {
+   "size_bytes": 2400040326,
+   "n_tensors": 1544,
+   "openclip_text_encoder_SD2": false,
+   "clip_text_encoder_SD1": true,
+   "unet_cross_attn_context_dim": 768,
+   "lora_attn2_to_k_down_shape": null
+  },
+  "street_sd15.safetensors": {
+   "size_bytes": 151112624,
+   "n_tensors": 792,
+   "openclip_text_encoder_SD2": false,
+   "clip_text_encoder_SD1": false,
+   "unet_cross_attn_context_dim": null,
+   "lora_attn2_to_k_down_shape": [
+    128,
+    768
+   ]
+  },
+  "control_v11p_sd15_seg_fp16.safetensors": {
+   "size_bytes": 722601100,
+   "n_tensors": 340,
+   "openclip_text_encoder_SD2": false,
+   "clip_text_encoder_SD1": false,
+   "unet_cross_attn_context_dim": null,
+   "lora_attn2_to_k_down_shape": null
+  }
+ }
+}

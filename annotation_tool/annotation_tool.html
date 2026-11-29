@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Street Mask Annotator</title>
+<style>
+:root{--bg:#f4f4f1;--fg:#1c1c1a;--mut:#6a6a64;--line:#d6d6d0;--panel:#fff;--acc:#2a5bd7;--ok:#2e8b57}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151514;--fg:#ececea;--mut:#a2a29c;--line:#33332f;--panel:#1e1e1c;--acc:#7da2ff;--ok:#5fc08a}}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.45 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;display:flex;flex-direction:column}
+header{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:14px;margin:0 6px 0 0}
+button,label.btn{font:inherit;padding:5px 9px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg);cursor:pointer;white-space:nowrap}
+button.on{outline:2px solid var(--acc);outline-offset:-1px}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.grp{display:flex;gap:4px;align-items:center;padding-right:8px;border-right:1px solid var(--line)}
+main{flex:1;display:grid;grid-template-columns:210px 1fr;min-height:0}
+aside{border-right:1px solid var(--line);overflow:auto;padding:6px}
+.it{padding:4px 7px;border-radius:5px;cursor:pointer;display:flex;justify-content:space-between;gap:6px}
+.it.cur{background:var(--acc);color:#fff}.it .d{font-size:11px;opacity:.85}.it.done .n::before{content:"✓ ";color:var(--ok)}.it.cur.done .n::before{color:#fff}
+#stage{overflow:auto;padding:10px;min-height:0}
+#cv{display:block;max-width:100%;height:auto;border:1px solid var(--line);cursor:crosshair;touch-action:none}
+#status{color:var(--mut);padding:0 12px 6px}
+.help{color:var(--mut);font-size:12px;padding:6px 4px}
+@media (max-width:720px){main{grid-template-columns:1fr}aside{max-height:140px;border-right:0;border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>四类掩膜标注</h1>
+  <label class="btn">① 选择文件夹中全部文件<input id="files" type="file" multiple accept=".jpg,.png" hidden></label>
+  <div class="grp" id="cls"></div>
+  <div class="grp">
+    <button id="mC" title="Q">大块 Q</button><button id="mF" title="W">细块 W</button><button id="mP" title="E">笔刷 E</button>
+    <span id="bs">笔刷 12px</span>
+  </div>
+  <div class="grp">
+    <button id="prot" title="P">保护已标 P</button><button id="bnd" title="B">边界 B</button>
+    <button id="undo" title="Ctrl+Z">撤销</button>
+  </div>
+  <button id="doneBtn" title="Enter">完成本张 ↵</button>
+  <button id="save">导出本张 S</button><button id="saveAll">导出全部已完成</button>
+</header>
+<div id="status">选择 annotation\images 文件夹里的全部文件（Ctrl+A 全选）。</div>
+<main>
+<aside id="list"><div class="help">
+<b>建议顺序（约 1–2 分钟/张）</b><br>
+1. 按 Q 用「大块」：4 天空 → 1 道路 拖动涂抹。<br>
+2. 按 W 用「细块」：2 建筑、3 植被，沿边缘涂。<br>
+3. 开「保护已标」可避免覆盖已涂区域。<br>
+4. 按 E 用笔刷修细节，[ ] 调大小；0 为擦除。<br>
+5. 回车＝完成本张并跳到下一张。<br><br>
+<b>类别定义</b><br>道路：车行道、人行道、小路、桥面<br>建筑：建筑、房屋、围墙、塔<br>植被：树、草、灌木、绿地<br>天空：天空<br>其余（车、人、杆、招牌等）不标。被树挡住的建筑标为植被。</div></aside>
+<div id="stage"><canvas id="cv"></canvas></div>
+</main>
+<script>
+const CL=[["其他/擦除",[0,0,0]],["道路",[128,64,128]],["建筑",[70,70,70]],["植被",[107,142,35]],["天空",[70,130,180]]];
+const NAMES=["unlabeled","road","building","vegetation","sky"];
+let items=[],idx=-1,W=0,H=0,img=null,lab=null,spC=null,spF=null,grpC=null,grpF=null,cur=4,mode='C',brush=12,protect=false,showB=false,undoStack=[],painting=false,overlay=null;
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const S={get(k){try{return localStorage.getItem('ann2_'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('ann2_'+k,v)}catch(e){}}};
+const clsBox=document.getElementById('cls');
+CL.forEach((c,i)=>{const b=document.createElement('button');b.id='c'+i;b.innerHTML=`<span class="sw" style="background:rgb(${c[1]})"></span>${i} ${c[0]}`;b.onclick=()=>{cur=i;ui()};clsBox.appendChild(b)});
+function ui(){CL.forEach((_,i)=>document.getElementById('c'+i).classList.toggle('on',i===cur));
+ ['C','F','P'].forEach(m=>document.getElementById('m'+m).classList.toggle('on',mode===m));
+ document.getElementById('prot').classList.toggle('on',protect);document.getElementById('bnd').classList.toggle('on',showB);
+ document.getElementById('bs').textContent='笔刷 '+brush+'px'}
+ui();
+document.getElementById('files').onchange=e=>{const fs=[...e.target.files];const map={};
+ fs.forEach(f=>{const m=f.name.match(/^(.*?)(_spc|_spf)?\.(jpg|png)$/i);if(!m)return;const k=m[1];map[k]=map[k]||{};if(!m[2])map[k].img=f;else map[k][m[2]]=f});
+ items=Object.keys(map).sort().filter(k=>map[k].img&&map[k]._spc&&map[k]._spf).map(k=>({key:k,...map[k]}));
+ setStatus(`载入 ${items.length} 张图像。`);list();open(0)};
+function setStatus(t){document.getElementById('status').textContent=t}
+function isDone(k){return S.get(k+'_done')==='1'}
+function list(){const L=document.getElementById('list');[...L.querySelectorAll('.it')].forEach(x=>x.remove());
+ items.forEach((it,i)=>{const d=document.createElement('div');d.className='it'+(i===idx?' cur':'')+(isDone(it.key)?' done':'');d.innerHTML=`<span class="n">${it.key}</span>`;d.onclick=()=>open(i);L.insertBefore(d,L.querySelector('.help'))})}
+function loadImg(f){return new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.src=URL.createObjectURL(f)})}
+function decode(im){const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height).data;const n=c.width*c.height,o=new Int32Array(n);for(let i=0;i<n;i++)o[i]=(d[4*i]<<16)|(d[4*i+1]<<8)|d[4*i+2];return o}
+function groups(sp){let m=0;for(const v of sp)if(v>m)m=v;const cnt=new Int32Array(m+2);for(const v of sp)cnt[v+1]++;for(let i=1;i<cnt.length;i++)cnt[i]+=cnt[i-1];const pos=cnt.slice(),px=new Int32Array(sp.length);for(let i=0;i<sp.length;i++)px[pos[sp[i]]++]=i;return{start:cnt,px}}
+function rleEnc(a){let s=[],v=a[0],n=0;for(let i=0;i<a.length;i++){if(a[i]===v)n++;else{s.push(v+':'+n);v=a[i];n=1}}s.push(v+':'+n);return s.join(',')}
+function rleDec(str,n){const a=new Uint8Array(n);let p=0;str.split(',').forEach(t=>{const[v,c]=t.split(':').map(Number);a.fill(v,p,p+c);p+=c});return a}
+async function open(i){if(i<0||i>=items.length)return;if(idx>=0&&lab)persist();idx=i;const it=items[i];
+ setStatus('载入中…');img=await loadImg(it.img);W=img.naturalWidth;H=img.naturalHeight;cv.width=W;cv.height=H;
+ spC=decode(await loadImg(it._spc));spF=decode(await loadImg(it._spf));grpC=groups(spC);grpF=groups(spF);
+ const s=S.get(it.key);lab=s?rleDec(s,W*H):new Uint8Array(W*H);undoStack=[];overlay=ctx.createImageData(W,H);redraw();list();
+ setStatus(`${i+1}/${items.length}  ${it.key}  已标注 ${pct()}%${isDone(it.key)?'  （已完成）':''}`)}
+function pct(){let c=0;for(const v of lab)if(v)c++;return Math.round(c/lab.length*100)}
+function persist(){S.set(items[idx].key,rleEnc(lab))}
+let bnd=null;
+function redraw(){ctx.drawImage(img,0,0);const o=overlay.data,a=0.5;const base=ctx.getImageData(0,0,W,H).data;
+ if(showB&&!bnd){bnd=new Uint8Array(W*H)}
+ const sp=mode==='C'?spC:spF;
+ for(let i=0;i<W*H;i++){const v=lab[i],j=4*i;let r=base[j],g=base[j+1],b=base[j+2];
+  if(v){const c=CL[v][1];r=r*(1-a)+c[0]*a;g=g*(1-a)+c[1]*a;b=b*(1-a)+c[2]*a}
+  if(showB){const x=i%W;if((x<W-1&&sp[i]!==sp[i+1])||(i+W<W*H&&sp[i]!==sp[i+W])){r=255;g=255;b=0}}
+  o[j]=r;o[j+1]=g;o[j+2]=b;o[j+3]=255}
+ ctx.putImageData(overlay,0,0)}
+function pos(e){const r=cv.getBoundingClientRect();return[Math.floor((e.clientX-r.left)*W/r.width),Math.floor((e.clientY-r.top)*H/r.height)]}
+const touched=new Set();
+function paintAt(x,y){if(x<0||y<0||x>=W||y>=H)return;
+ if(mode==='P'){const r=brush;for(let yy=Math.max(0,y-r);yy<=Math.min(H-1,y+r);yy++)for(let xx=Math.max(0,x-r);xx<=Math.min(W-1,x+r);xx++){if((xx-x)**2+(yy-y)**2<=r*r){const k=yy*W+xx;if(!(protect&&lab[k]&&cur))lab[k]=cur}}return}
+ const sp=mode==='C'?spC:spF,g=mode==='C'?grpC:grpF,id=sp[y*W+x];if(touched.has(id))return;touched.add(id);
+ for(let t=g.start[id];t<g.start[id+1];t++){const k=g.px[t];if(!(protect&&lab[k]&&cur))lab[k]=cur}}
+let last=null,rafPending=false;
+function line(a,b){const d=Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]),1),st=mode==='P'?Math.max(1,brush/2):3;for(let s=0;s<=d;s+=st){paintAt(Math.round(a[0]+(b[0]-a[0])*s/d),Math.round(a[1]+(b[1]-a[1])*s/d))}paintAt(b[0],b[1])}
+function schedule(){if(!rafPending){rafPending=true;requestAnimationFrame(()=>{rafPending=false;redraw()})}}
+cv.addEventListener('pointerdown',e=>{if(!lab)return;e.preventDefault();cv.setPointerCapture(e.pointerId);undoStack.push(lab.slice());if(undoStack.length>30)undoStack.shift();
+ painting=true;touched.clear();const p=pos(e);const saved=cur;if(e.button===2)cur=0;paintAt(...p);cur=saved;last=p;schedule()});
+cv.addEventListener('pointermove',e=>{if(!painting)return;const p=pos(e);const saved=cur;if(e.buttons===2)cur=0;line(last,p);cur=saved;last=p;schedule()});
+cv.addEventListener('pointerup',()=>{if(!painting)return;painting=false;persist();setStatus(`${idx+1}/${items.length}  ${items[idx].key}  已标注 ${pct()}%`)});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+function undo(){if(undoStack.length){lab=undoStack.pop();persist();redraw()}}
+document.getElementById('undo').onclick=undo;
+document.getElementById('mC').onclick=()=>{mode='C';ui();if(showB)redraw()};document.getElementById('mF').onclick=()=>{mode='F';ui();if(showB)redraw()};document.getElementById('mP').onclick=()=>{mode='P';ui()};
+document.getElementById('prot').onclick=()=>{protect=!protect;ui()};document.getElementById('bnd').onclick=()=>{showB=!showB;ui();redraw()};
+document.getElementById('doneBtn').onclick=markDone;
+function markDone(){if(idx<0)return;persist();S.set(items[idx].key+'_done','1');exportOne(idx);if(idx<items.length-1)open(idx+1);else list()}
+document.addEventListener('keydown',e=>{if(!lab)return;const k=e.key;
+ if((e.ctrlKey||e.metaKey)&&(k==='z'||k==='Z')){e.preventDefault();undo();return}
+ if('01234'.includes(k)){cur=+k;ui()}else if(k==='q'||k==='Q'){mode='C';ui();if(showB)redraw()}else if(k==='w'||k==='W'){mode='F';ui();if(showB)redraw()}else if(k==='e'||k==='E'){mode='P';ui()}
+ else if(k==='['){brush=Math.max(2,brush-3);ui()}else if(k===']'){brush=Math.min(60,brush+3);ui()}
+ else if(k==='p'||k==='P'){protect=!protect;ui()}else if(k==='b'||k==='B'){showB=!showB;ui();redraw()}
+ else if(k==='ArrowRight'){open(idx+1)}else if(k==='ArrowLeft'){open(idx-1)}else if(k==='Enter'){markDone()}else if(k==='s'||k==='S'){exportOne(idx)}});
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function exportOne(i){const it=items[i];const s=S.get(it.key);if(!s)return;const n=(i===idx)?lab:null;
+ const doIt=(w,h,L)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),d=x.createImageData(w,h);
+  for(let p=0;p<w*h;p++){const col=CL[L[p]][1];d.data[4*p]=col[0];d.data[4*p+1]=col[1];d.data[4*p+2]=col[2];d.data[4*p+3]=255}x.putImageData(d,0,0);
+  c.toBlob(b=>dl(b,it.key+'_mask.png'),'image/png')};
+ if(n)doIt(W,H,n);else loadImg(it.img).then(im=>doIt(im.naturalWidth,im.naturalHeight,rleDec(s,im.naturalWidth*im.naturalHeight)))}
+document.getElementById('save').onclick=()=>exportOne(idx);
+document.getElementById('saveAll').onclick=async()=>{for(let i=0;i<items.length;i++){if(isDone(items[i].key)){exportOne(i);await new Promise(r=>setTimeout(r,400))}}};
+</script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+{
+ "boundary_rule": {
+  "sd_PPS": 12.340269561572669,
+  "sd_SFI": 0.035639930898776026,
+  "near_either_pct": 60.4903078677309,
+  "near_dPPS_pct": 39.45267958950969,
+  "near_SFI_pct": 38.02736602052452,
+  "boundary_or_HH_n": 1152,
+  "boundary_or_HH_pct": 65.67844925883695,
+  "resolved_by_one_step_pct": 34.32155074116305
+ },
+ "short_Nrun_agreement_with_10seed_majority_pct": {
+  "1": 73.125,
+  "2": 82.5,
+  "3": 86.25,
+  "5": 89.375
+ },
+ "Nrun_between_input_variance_share": {
+  "dPPS": 0.8490898870754069,
+  "SFI": 0.7766153021046478
+ },
+ "S11_intervals": {
+  "HH": {
+   "seeds_same_state_pct": [
+    49.0,
+    39.993750000000006,
+    58.0
+   ],
+   "K_dSFI_1_5": [
+    -0.060638375,
+    -0.07826571875,
+    -0.04542162562499997
+   ]
+  },
+  "HL": {
+   "seeds_same_state_pct": [
+    72.5,
+    62.75,
+    81.5
+   ],
+   "K_dSFI_1_5": [
+    -0.07868232500000001,
+    -0.105720430625,
+    -0.05506338937500001
+   ]
+  },
+  "LH": {
+   "seeds_same_state_pct": [
+    69.0,
+    57.5,
+    80.25
+   ],
+   "K_dSFI_1_5": [
+    -0.04969342499999999,
+    -0.068919573125,
+    -0.031677018124999984
+   ]
+  },
+  "LL": {
+   "seeds_same_state_pct": [
+    71.0,
+    61.25,
+    80.25
+   ],
+   "K_dSFI_1_5": [
+    -0.022757950000000006,
+    -0.040655304999999996,
+    -0.004086654375000013
+   ]
+  }
+ },
+ "calibration_uncertainty": {
+  "n_train_images": 316,
+  "n_train_points": 274,
+  "B": 2000,
+  "mean_dPPS": [
+   27.170862223458748,
+   18.137739160868918,
+   37.715253437884776
+  ],
+  "BE_plus_HWR": [
+   12.770210641339037,
+   5.879591830301994,
+   18.077855991131038
+  ],
+  "archived_minus_control": [
+   44.238141422044855,
+   28.93667580329388,
+   63.42987296715287
+  ],
+  "archived_minus_control_positive_share": 1.0,
+  "corr_BE_HWR_train": 0.8697592115187317,
+  "VIF": {
+   "FD": 1.5938981534921441,
+   "CR": 1.5539594533206826,
+   "BE": 9.093212634349403,
+   "HWR": 5.3520107455214365,
+   "SVF": 3.5009847672697623,
+   "GVI": 3.2699568366935052,
+   "RWW": 1.1248326375754352,
+   "TFP": 1.2150491992054018
+  }
+ },
+ "cross_configuration": {
+  "CAL_main_CN_on": {
+   "by_archived_state": {
+    "HH": {
+     "n": 10,
+     "dPPS_archived": 53.2838,
+     "dPPS_rerun": 31.6684,
+     "SFI_archived": 0.694,
+     "SFI_rerun": 0.8032
+    },
+    "HL": {
+     "n": 10,
+     "dPPS_archived": 51.0612,
+     "dPPS_rerun": 21.2521,
+     "SFI_archived": 0.5763,
+     "SFI_rerun": 0.7589
+    },
+    "LH": {
+     "n": 10,
+     "dPPS_archived": 10.5419,
+     "dPPS_rerun": 5.9688,
+     "SFI_archived": 0.6869,
+     "SFI_rerun": 0.7666
+    },
+    "LL": {
+     "n": 10,
+     "dPPS_archived": 0.2839,
+     "dPPS_rerun": -9.7358,
+     "SFI_archived": 0.6,
+     "SFI_rerun": 0.7126
+    }
+   },
+   "spearman_dPPS": 0.7086303939962476,
+   "spearman_SFI": 0.24409005628517827,
+   "half_agreement_dPPS_pct": 75.0,
+   "half_agreement_SFI_pct": 60.0,
+   "mean_dPPS": 12.288391601512867,
+   "mean_SFI": 0.7603138653942072,
+   "mean_dPPS_archived": 28.792689505586498,
+   "mean_SFI_archived": 0.6393029031123593
+  },
+  "CAL_main_CN_off": {
+   "by_archived_state": {
+    "HH": {
+     "n": 10,
+     "dPPS_archived": 53.2838,
+     "dPPS_rerun": 81.3204,
+     "SFI_archived": 0.694,
+     "SFI_rerun": 0.5483
+    },
+    "HL": {
+     "n": 10,
+     "dPPS_archived": 51.0612,
+     "dPPS_rerun": 58.802,
+     "SFI_archived": 0.5763,
+     "SFI_rerun": 0.5197
+    },
+    "LH": {
+     "n": 10,
+     "dPPS_archived": 10.5419,
+     "dPPS_rerun": 23.7869,
+     "SFI_archived": 0.6869,
+     "SFI_rerun": 0.5956
+    },
+    "LL": {
+     "n": 10,
+     "dPPS_archived": 0.2839,
+     "dPPS_rerun": -8.4494,
+     "SFI_archived": 0.6,
+     "SFI_rerun": 0.5299
+    }
+   },
+   "spearman_dPPS": 0.8322701688555347,
+   "spearman_SFI": 0.4722326454033771,
+   "half_agreement_dPPS_pct": 85.0,
+   "half_agreement_SFI_pct": 70.0,
+   "mean_dPPS": 38.86496280843344,
+   "mean_SFI": 0.5483978341917023,
+   "mean_dPPS_archived": 28.792689505586498,
+   "mean_SFI_archived": 0.6393029031123593
+  },
+  "frontier_interpolated_dPPS_at_archived_SFI": 27.46448015721198
+ },
+ "informal_leave_one_rater_out": {
+  "share": [
+   0.68125,
+   0.7375
+  ],
+  "HH": [
+   0.8,
+   0.875
+  ],
+  "rho_dPPS": [
+   0.22868762480084956,
+   0.49231425239859306
+  ]
+ }
+}

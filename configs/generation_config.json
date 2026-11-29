@@ -1,0 +1,59 @@
+{
+ "webui": "Stable Diffusion WebUI (aki package v4.7.3) with sd-webui-controlnet",
+ "checkpoint": {
+  "name": "urbanStreetview_v10.safetensors",
+  "source": "Civitai model 119169, version 129380",
+  "sha256": "7bd9794f07941d276e06b407f852b3cf43eb05874c4f36682f84bcc4e9c8133b"
+ },
+ "lora": {
+  "name": "street_sd15",
+  "weight": 1.0,
+  "base_for_training": "AWPortrait_v1.4.safetensors (Civitai model 61170, version 624889)"
+ },
+ "controlnet": {
+  "model": "control_v11p_sd15_seg_fp16 [ab613144]",
+  "condition": "OneFormer ADE20K map of the original image (seg_ofade20k)",
+  "weight": 1.0,
+  "guidance_start": 0.0,
+  "guidance_end": 1.0
+ },
+ "img2img": {
+  "sampler": "DPM++ 2M Karras",
+  "steps": 20,
+  "cfg_scale": 8.5,
+  "denoising_strength": 0.75,
+  "width": 1024,
+  "height": 768
+ },
+ "prompt": "healthy street, low-rise commercial street with shopfronts on both sides, mature leafy trees lining the sidewalks, well-maintained pedestrian zone with bike parking and benches, evenly spaced streetlights and overhead signage, small storefront signs with vibrant colors, sunny sky with soft ambient lighting",
+ "negative_prompt": "bare branches, dim storefronts, cluttered utility poles, chaotic shadow patches, broken pavements, messy signage, unstructured street layout",
+ "seeds": {
+  "one_step": "random (-1), not logged",
+  "N_run": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "K_step": "random (-1) at each iteration"
+ },
+ "control_condition": {
+  "prompt": "a street-level photograph of a street",
+  "negative_prompt": "",
+  "lora": null,
+  "seed": 20261126,
+  "other_settings": "identical to one-step generation"
+ },
+ "segmentation": {
+  "model": "OneFormer Swin-L ADE20K",
+  "checkpoint": "250_16_swin_l_oneformer_ade20k_160k.pth",
+  "preprocessor": "seg_ofade20k",
+  "processor_res_for_resegmentation": 512
+ }
+}

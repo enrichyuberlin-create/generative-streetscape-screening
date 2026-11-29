@@ -1,0 +1,88 @@
+{
+ "n_files": 5,
+ "n_participants": 5,
+ "n_excluded": 0,
+ "exclusion_counts": {
+  "E1": 0,
+  "E2": 0,
+  "E3": 0
+ },
+ "n_analysed": 5,
+ "n_main_judgments": 200,
+ "estimates": {
+  "share_prefer_generated": {
+   "est": 0.71,
+   "ci": [
+    0.585,
+    0.82
+   ]
+  },
+  "spearman_share_vs_dPPS": {
+   "est": 0.40357231201844973,
+   "ci": [
+    -0.1548006469867417,
+    0.6740530492958566
+   ]
+  },
+  "spearman_share_vs_SFI": {
+   "est": -0.04781847845336126,
+   "ci": [
+    -0.34744346683119304,
+    0.2893761712168474
+   ]
+  },
+  "share_HH": {
+   "est": 0.84,
+   "ci": [
+    0.6571428571428571,
+    0.9866666666666667
+   ]
+  },
+  "share_HL": {
+   "est": 0.72,
+   "ci": [
+    0.4544318181818182,
+    0.9333333333333333
+   ]
+  },
+  "share_LH": {
+   "est": 0.64,
+   "ci": [
+    0.3995833333333335,
+    0.8571428571428571
+   ]
+  },
+  "share_LL": {
+   "est": 0.64,
+   "ci": [
+    0.35555555555555557,
+    0.8833333333333333
+   ]
+  },
+  "diff_highdPPS_minus_lowdPPS": {
+   "est": 0.14,
+   "ci": [
+    -0.12967643467643467,
+    0.41337593984962345
+   ]
+  },
+  "diff_HH_minus_HL": {
+   "est": 0.12,
+   "ci": [
+    -0.15431746031746027,
+    0.42339826839826805
+   ]
+  }
+ },
+ "repeat_consistency": 0.75,
+ "share_by_background": {
+  "design_professional": {
+   "mean": 0.75,
+   "size": 80
+  },
+  "design_student": {
+   "mean": 0.6833,
+   "size": 120
+  }
+ }
+}
