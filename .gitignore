@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+figures/output/
+*.safetensors
+*.ckpt
+*.pth
+data/images/
+.DS_Store
+private_data/

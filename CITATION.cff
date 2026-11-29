@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the article."
+title: "generative-streetscape-screening: PPS and SFI screening workflow for generated streetscape alternatives"
+authors:
+  - family-names: Yu
+    given-names: Yinqi
+  - family-names: Liu
+    given-names: Liu
+repository-code: "https://github.com/enrichyuberlin-create/generative-streetscape-screening"
+license: MIT
